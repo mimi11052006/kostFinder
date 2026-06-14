@@ -1,0 +1,45 @@
+// ============================================
+// SIGNUP PAGE JS
+// ============================================
+
+document.getElementById('signupBtn').addEventListener('click', () => {
+  const name    = document.getElementById('signupName').value.trim();
+  const email   = document.getElementById('signupEmail').value.trim();
+  const pass    = document.getElementById('signupPass').value;
+  const confirm = document.getElementById('signupConfirm').value;
+  const errEl   = document.getElementById('signupError');
+
+  errEl.style.display = 'none';
+
+  if (!name || !email || !pass || !confirm) {
+    errEl.textContent = 'Mohon lengkapi semua field.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  if (pass !== confirm) {
+    errEl.textContent = 'Password tidak cocok.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  if (pass.length < 6) {
+    errEl.textContent = 'Password minimal 6 karakter.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const users = JSON.parse(localStorage.getItem('kf_users') || '[]');
+  if (users.find(u => u.email === email)) {
+    errEl.textContent = 'Email sudah terdaftar.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const newUser = { name, email, password: pass, contact: '' };
+  users.push(newUser);
+  localStorage.setItem('kf_users', JSON.stringify(users));
+  localStorage.setItem('kf_current', JSON.stringify(newUser));
+
+  window.location.href = 'login.html?registered=1';
+});

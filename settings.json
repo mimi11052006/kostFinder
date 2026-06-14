@@ -1,0 +1,46 @@
+// ============================================
+// PROFILE PAGE JS
+// ============================================
+
+function loadProfile() {
+  const user = JSON.parse(localStorage.getItem('kf_current') || '{}');
+  if (user.name)    document.getElementById('profileName').value    = user.name;
+  if (user.email)   document.getElementById('profileEmail').value   = user.email;
+  if (user.contact) document.getElementById('profileContact').value = user.contact;
+  if (user.name)    document.getElementById('profileUsername').childNodes[0].textContent = user.name.replace(' ', '') + '211';
+}
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('profileToast');
+  t.textContent = msg;
+  t.className = `toast toast-${type}`;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+document.getElementById('saveBtn').addEventListener('click', () => {
+  const user = JSON.parse(localStorage.getItem('kf_current') || '{}');
+  user.name    = document.getElementById('profileName').value.trim();
+  user.email   = document.getElementById('profileEmail').value.trim();
+  user.contact = document.getElementById('profileContact').value.trim();
+
+  const pass = document.getElementById('profilePass').value;
+  if (pass) user.password = pass;
+
+  localStorage.setItem('kf_current', JSON.stringify(user));
+
+  // Update in users array
+  let users = JSON.parse(localStorage.getItem('kf_users') || '[]');
+  const idx = users.findIndex(u => u.email === user.email);
+  if (idx > -1) users[idx] = user;
+  localStorage.setItem('kf_users', JSON.stringify(users));
+
+  showToast('Profil berhasil disimpan!', 'success');
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  localStorage.removeItem('kf_current');
+  window.location.href = 'login.html';
+});
+
+loadProfile();
